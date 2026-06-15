@@ -202,6 +202,18 @@
         "action": { "type": "string" }
       },
       "required": ["id", "category", "roast", "diagnosis", "action"]
+    },
+    "PageVisit": {
+      "title": "PageVisit",
+      "description": "Represents a single page visit record.",
+      "type": "object",
+      "properties": {
+        "path": { "type": "string" },
+        "duration": { "type": "number", "description": "Time spent on page in seconds" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "date": { "type": "string", "description": "YYYY-MM-DD for easier grouping" }
+      },
+      "required": ["path", "timestamp", "date"]
     }
   },
   "auth": {
@@ -216,7 +228,7 @@
       "schema": { "$ref": "#/entities/Offer" },
       "description": "Collection of internet plan offers."
     },
-     "/offersTV/{offerTVId}": {
+    "/offersTV/{offerTVId}": {
       "schema": { "$ref": "#/entities/OfferTV" },
       "description": "Collection of internet + TV plan offers."
     },
@@ -246,11 +258,15 @@
     },
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/Admin" },
-      "description": "Collection of administrator users. The document ID should be the user's UID."
+      "description": "Collection of administrator users."
     },
     "/speedRoastTemplates/{templateId}": {
       "schema": { "$ref": "#/entities/SpeedRoastTemplate" },
       "description": "Collection of templates for speed roasts."
+    },
+    "/visits/{visitId}": {
+      "schema": { "$ref": "#/entities/PageVisit" },
+      "description": "Collection of page visit records for analytics."
     }
   }
 }

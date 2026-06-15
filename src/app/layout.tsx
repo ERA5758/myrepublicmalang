@@ -1,8 +1,10 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseProvider } from '@/firebase/provider';
+import { AnalyticsTracker } from '@/components/analytics-tracker';
 
 const siteUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000';
 
@@ -22,7 +24,7 @@ export const metadata: Metadata = {
     siteName: 'MyRepublic',
     images: [
       {
-        url: '/og-image.png', // Harap sediakan gambar ini di folder /public
+        url: '/og-image.png',
         width: 1200,
         height: 630,
         alt: 'MyRepublic Internet Cepat',
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'MyRepublic - Internet Fiber Terbaik',
     description: 'Cari internet cepat dan stabil? Cek penawaran dari MyRepublic. Unlimited, simetris, dan harga terjangkau.',
-    images: ['/og-image.png'], // Harap sediakan gambar ini di folder /public
+    images: ['/og-image.png'],
   },
 };
 
@@ -66,7 +68,6 @@ export default function RootLayout({
         />
         <meta name="theme-color" content="#8B5CF6" />
         <link rel="apple-touch-icon" href="/icons/myrep.png" />
-        {/* Google tag (gtag.js) */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17765192016"></script>
         <script
           dangerouslySetInnerHTML={{
@@ -78,7 +79,6 @@ export default function RootLayout({
             `,
           }}
         />
-        {/* TikTok Pixel Code Start */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -86,14 +86,12 @@ export default function RootLayout({
               w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(
             var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script")
             ;n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
-
               ttq.load('D62KEO3C77U8OPSUC1CG');
               ttq.page();
             }(window, document, 'ttq');
             `,
           }}
         />
-        {/* TikTok Pixel Code End */}
       </head>
       <body
         className={cn(
@@ -101,6 +99,7 @@ export default function RootLayout({
         )}
       >
         <FirebaseProvider>
+          <AnalyticsTracker />
           {children}
           <Toaster />
         </FirebaseProvider>
