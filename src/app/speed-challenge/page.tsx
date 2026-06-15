@@ -159,12 +159,12 @@ export default function SpeedChallengePage() {
         return () => container.removeEventListener('scroll', handleScroll);
     }, [screen]);
 
-    // Timer Pop-up: Muncul 10 detik SETELAH scroll sampai bawah di layar hasil
+    // Timer Pop-up: Muncul 30 detik SETELAH scroll sampai bawah di layar hasil
     useEffect(() => {
       if (screen === 'result' && isBottomReached) {
         const timer = setTimeout(() => {
           setIsPricePopupOpen(true);
-        }, 10000); // 10 Detik
+        }, 30000); // 30 Detik
         return () => clearTimeout(timer);
       }
     }, [screen, isBottomReached]);
