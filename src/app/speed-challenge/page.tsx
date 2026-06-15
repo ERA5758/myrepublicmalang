@@ -21,7 +21,8 @@ import {
   ChevronDown,
   Gift,
   SearchCheck,
-  Wrench
+  Wrench,
+  Tag
 } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import { collection, getDocs, query, where } from 'firebase/firestore';
@@ -32,7 +33,10 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
 
 // Database Paket MyRepublic Fokus 2026
 const myRepublicPackages = [
@@ -100,6 +104,7 @@ export default function SpeedChallengePage() {
     const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDetailOpen, setIsDetailOpen] = useState(false);
+    const [isPricePopupOpen, setIsPricePopupOpen] = useState(false);
     const [aiResult, setAiResult] = useState<{ roast: string; diagnosis: string; recommendedAction: string } | null>(null);
     const [loadingLogs, setLoadingLogs] = useState<string[]>([]);
     const [selectedPromos, setSelectedPromos] = useState<string[]>([]);
@@ -115,6 +120,7 @@ export default function SpeedChallengePage() {
     const gameInterval = useRef<NodeJS.Timeout | null>(null);
     const abortControllerRef = useRef<AbortController | null>(null);
     const firestore = useFirestore();
+    const router = useRouter();
 
     // Fetch roasting templates from Firestore
     useEffect(() => {
@@ -130,6 +136,16 @@ export default function SpeedChallengePage() {
         }
         fetchTemplates();
     }, [firestore]);
+
+    // Timer untuk memunculkan pop-up harga setelah hasil keluar
+    useEffect(() => {
+      if (screen === 'result') {
+        const timer = setTimeout(() => {
+          setIsPricePopupOpen(true);
+        }, 7000); // Muncul setelah 7 detik di layar hasil
+        return () => clearTimeout(timer);
+      }
+    }, [screen]);
 
     // Particle System logic
     class Particle {
@@ -314,10 +330,6 @@ export default function SpeedChallengePage() {
 
     const recommendedPackage = myRepublicPackages.find(pkg => speedRef.current <= pkg.maxSpeed) || myRepublicPackages[myRepublicPackages.length - 1];
     const multiplier = (recommendedPackage.speedVal / (realSpeed || 1)).toFixed(1);
-
-    const togglePromo = (promo: string) => {
-        setSelectedPromos(prev => prev.includes(promo) ? prev.filter(p => p !== promo) : [...prev, promo]);
-    };
 
     return (
         <div className="flex min-h-screen w-full flex-col items-center justify-center bg-[#080312] p-0 sm:p-4 transition-all duration-500 overflow-hidden font-body">
@@ -710,6 +722,38 @@ export default function SpeedChallengePage() {
                     </div>
                 </div>
             )}
+
+            {/* Price List Recommendation Pop-up */}
+            <Dialog open={isPricePopupOpen} onOpenChange={setIsPricePopupOpen}>
+                <DialogContent className="sm:max-w-sm bg-white text-slate-900 rounded-[2rem] border-none shadow-2xl p-0 overflow-hidden">
+                    <div className="bg-primary p-6 text-white text-center space-y-2">
+                        <div className="mx-auto bg-white/20 w-16 h-16 rounded-full flex items-center justify-center backdrop-blur-md">
+                            <Tag className="h-8 w-8 text-white" />
+                        </div>
+                        <h3 className="text-xl font-black tracking-tight">Cek Harga Selengkapnya!</h3>
+                    </div>
+                    <div className="p-8 text-center space-y-6">
+                        <p className="text-sm text-slate-600 font-medium">
+                            Setelah melihat hasil tes kecepatanmu, bandingkan dengan penawaran paket internet kami yang jauh lebih terjangkau dan stabil.
+                        </p>
+                        <div className="space-y-3">
+                            <Button 
+                                onClick={() => router.push('/pricelist')}
+                                className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black text-sm shadow-xl shadow-primary/20"
+                            >
+                                LIHAT DAFTAR HARGA <ArrowRight className="ml-2 h-5 w-5" />
+                            </Button>
+                            <Button 
+                                variant="ghost" 
+                                onClick={() => setIsPricePopupOpen(false)}
+                                className="w-full h-10 rounded-xl text-slate-400 font-bold text-xs"
+                            >
+                                Nanti Saja
+                            </Button>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
 
             {/* Detail Diagnosis Dialog */}
             {aiResult && (
