@@ -753,6 +753,9 @@ export default function SpeedChallengePage() {
             {/* Price List Recommendation Pop-up */}
             <Dialog open={isPricePopupOpen} onOpenChange={setIsPricePopupOpen}>
                 <DialogContent className="sm:max-w-sm bg-white text-slate-900 rounded-[2rem] border-none shadow-2xl p-0 overflow-hidden">
+                    <DialogHeader className="sr-only">
+                        <DialogTitle>Cek Harga Selengkapnya</DialogTitle>
+                    </DialogHeader>
                     <div className="bg-primary p-6 text-white text-center space-y-2">
                         <div className="mx-auto bg-white/20 w-16 h-16 rounded-full flex items-center justify-center backdrop-blur-md">
                             <Tag className="h-8 w-8 text-white" />
