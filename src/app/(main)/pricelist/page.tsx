@@ -10,8 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { CircleCheckBig, Zap, Tv, Gamepad2, Info, ArrowRight, ShieldCheck } from 'lucide-react';
-import type { Offer, OfferTV, MyGamerPackage } from '@/lib/definitions';
+import { CircleCheckBig, Zap, Gamepad2, Info, ArrowRight, ShieldCheck } from 'lucide-react';
+import type { Offer, MyGamerPackage } from '@/lib/definitions';
 
 function PlanSkeleton() {
     return (
@@ -35,7 +35,6 @@ function PlanSkeleton() {
 
 export default function PricelistPage() {
     const [offers, setOffers] = useState<Offer[]>([]);
-    const [offersTV, setOffersTV] = useState<OfferTV[]>([]);
     const [myGamerPackages, setMyGamerPackages] = useState<MyGamerPackage[]>([]);
     const [loading, setLoading] = useState(true);
     const firestore = useFirestore();
@@ -46,11 +45,9 @@ export default function PricelistPage() {
             setLoading(true);
             try {
                 const offersSnap = await getDocs(query(collection(firestore, 'offers'), orderBy('price')));
-                const offersTVSnap = await getDocs(query(collection(firestore, 'offersTV'), orderBy('price')));
                 const myGamerSnap = await getDocs(query(collection(firestore, 'myGamerPackages')));
 
                 setOffers(offersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Offer)));
-                setOffersTV(offersTVSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as OfferTV)));
                 setMyGamerPackages(myGamerSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as MyGamerPackage)));
             } catch (error) {
                 console.error("Error fetching pricelist:", error);
@@ -84,9 +81,6 @@ export default function PricelistPage() {
                         <TabsList className="bg-white p-1 rounded-full shadow-xl border border-slate-200 h-14 w-full max-w-md">
                             <TabsTrigger value="internet" className="rounded-full px-8 data-[state=active]:bg-primary data-[state=active]:text-white">
                                 <Zap className="mr-2 h-4 w-4" /> Internet
-                            </TabsTrigger>
-                            <TabsTrigger value="combo" className="rounded-full px-8 data-[state=active]:bg-primary data-[state=active]:text-white">
-                                <Tv className="mr-2 h-4 w-4" /> Combo TV
                             </TabsTrigger>
                             <TabsTrigger value="gamer" className="rounded-full px-8 data-[state=active]:bg-primary data-[state=active]:text-white">
                                 <Gamepad2 className="mr-2 h-4 w-4" /> MyGamer
@@ -130,55 +124,6 @@ export default function PricelistPage() {
                                         </CardContent>
                                         <CardFooter className="p-6 pt-0">
                                             <Button className="w-full h-12 rounded-xl font-bold shadow-lg shadow-primary/20" asChild>
-                                                <Link href={`/register?plan=${offer.id}`}>Pilih Paket <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                                            </Button>
-                                        </CardFooter>
-                                    </Card>
-                                ))
-                            )}
-                        </div>
-                    </TabsContent>
-
-                    {/* Internet + TV Content */}
-                    <TabsContent value="combo" className="animate-fade-in-up">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {loading ? Array.from({ length: 6 }).map((_, i) => <PlanSkeleton key={i} />) : (
-                                offersTV.map((offer) => (
-                                    <Card key={offer.id} className="flex flex-col overflow-hidden shadow-lg transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 border-none">
-                                        <div className="relative h-48 w-full bg-slate-900">
-                                            {offer.image && (
-                                                <Image src={offer.image.imageUrl} alt={offer.image.description} fill className="object-cover opacity-60" />
-                                            )}
-                                            <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-6 text-center">
-                                                <Badge className="mb-2 bg-blue-500 text-white border-none font-bold">COMBO TV</Badge>
-                                                <h3 className="text-3xl font-black uppercase tracking-tighter">{offer.title}</h3>
-                                                <p className="text-sm font-medium text-white/80">{offer.speed} + {offer.channels}</p>
-                                            </div>
-                                        </div>
-                                        <CardHeader className="text-center pb-2">
-                                            <div className="flex items-baseline justify-center gap-1">
-                                                <span className="text-3xl font-black text-primary">{offer.price.split('/')[0]}</span>
-                                                <span className="text-slate-500 text-sm font-medium">/bln</span>
-                                            </div>
-                                            <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">Sdh termasuk ppn 11%</p>
-                                        </CardHeader>
-                                        <CardContent className="flex-grow px-8">
-                                            <div className="h-px w-full bg-slate-100 mb-4" />
-                                            <div className="bg-blue-50 p-3 rounded-xl mb-4 border border-blue-100">
-                                                <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-1">STB & Layanan TV</p>
-                                                <p className="text-xs font-bold text-slate-700">{offer.stb}</p>
-                                            </div>
-                                            <ul className="space-y-3">
-                                                {offer.features.map((feature) => (
-                                                    <li key={feature} className="flex items-start gap-3 text-sm text-slate-600">
-                                                        <CircleCheckBig className="h-5 w-5 text-green-500 shrink-0" />
-                                                        <span>{feature}</span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </CardContent>
-                                        <CardFooter className="p-6 pt-0">
-                                            <Button className="w-full h-12 rounded-xl font-bold bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-600/20" asChild>
                                                 <Link href={`/register?plan=${offer.id}`}>Pilih Paket <ArrowRight className="ml-2 h-4 w-4" /></Link>
                                             </Button>
                                         </CardFooter>
@@ -252,7 +197,6 @@ export default function PricelistPage() {
                                     <li>Harga di atas adalah biaya berlangganan per bulan dan sudah termasuk PPN 11%.</li>
                                     <li>Gratis biaya instalasi senilai Rp 500.000 berlaku untuk pelanggan baru (S&K berlaku).</li>
                                     <li>Kecepatan internet yang didapatkan adalah kecepatan simetris 1:1 (Download = Upload).</li>
-                                    <li>Layanan TV interaktif menggunakan STB Android 12 terbaru.</li>
                                 </ul>
                             </div>
                         </div>
