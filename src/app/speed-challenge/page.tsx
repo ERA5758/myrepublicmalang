@@ -105,6 +105,7 @@ export default function SpeedChallengePage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDetailOpen, setIsDetailOpen] = useState(false);
     const [isPricePopupOpen, setIsPricePopupOpen] = useState(false);
+    const [isBottomReached, setIsBottomReached] = useState(false);
     const [aiResult, setAiResult] = useState<{ roast: string; diagnosis: string; recommendedAction: string } | null>(null);
     const [loadingLogs, setLoadingLogs] = useState<string[]>([]);
     const [selectedPromos, setSelectedPromos] = useState<string[]>([]);
@@ -114,6 +115,7 @@ export default function SpeedChallengePage() {
     const tapCountRef = useRef(0);
     const cityRef = useRef('Jakarta Selatan');
     const connRef = useRef('WiFi Provider Lain');
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const particles = useRef<any[]>([]);
     const audioCtx = useRef<AudioContext | null>(null);
@@ -137,15 +139,35 @@ export default function SpeedChallengePage() {
         fetchTemplates();
     }, [firestore]);
 
-    // Timer untuk memunculkan pop-up harga setelah hasil keluar
+    // Deteksi Scroll untuk Pop-up Harga
     useEffect(() => {
-      if (screen === 'result') {
+        const container = scrollContainerRef.current;
+        if (!container || screen !== 'result') return;
+
+        const handleScroll = () => {
+            const { scrollTop, scrollHeight, clientHeight } = container;
+            // Jika sisa scroll kurang dari 20px, dianggap sudah sampai bawah
+            if (scrollTop + clientHeight >= scrollHeight - 20) {
+                setIsBottomReached(true);
+            }
+        };
+
+        container.addEventListener('scroll', handleScroll);
+        // Cek langsung saat layar hasil terbuka (siapa tahu kontennya pendek)
+        handleScroll(); 
+        
+        return () => container.removeEventListener('scroll', handleScroll);
+    }, [screen]);
+
+    // Timer Pop-up: Muncul 10 detik SETELAH scroll sampai bawah di layar hasil
+    useEffect(() => {
+      if (screen === 'result' && isBottomReached) {
         const timer = setTimeout(() => {
           setIsPricePopupOpen(true);
-        }, 7000); // Muncul setelah 7 detik di layar hasil
+        }, 10000); // 10 Detik
         return () => clearTimeout(timer);
       }
-    }, [screen]);
+    }, [screen, isBottomReached]);
 
     // Particle System logic
     class Particle {
@@ -279,6 +301,8 @@ export default function SpeedChallengePage() {
         cityRef.current = selectedCity; connRef.current = selectedConn; 
         setAiResult(null); setLoadingLogs([]); setSelectedPromos([]);
         particles.current = []; setScreen('game');
+        setIsBottomReached(false); // Reset status scroll
+        setIsPricePopupOpen(false); // Pastikan pop-up tertutup
 
         // Jalankan Real Speed Test
         runRealSpeedTest();
@@ -340,7 +364,10 @@ export default function SpeedChallengePage() {
                 <div className="absolute top-0 left-0 h-1.5 w-full bg-gradient-to-r from-[#622599] via-[#e21a83] to-[#622599] z-50"></div>
                 
                 {/* Main Content Area */}
-                <div className="flex h-full w-full flex-col p-6 sm:p-8 overflow-y-auto custom-scrollbar">
+                <div 
+                    ref={scrollContainerRef}
+                    className="flex h-full w-full flex-col p-6 sm:p-8 overflow-y-auto custom-scrollbar"
+                >
                     
                     {/* Header - LIGHT THEME for Logo Visibility */}
                     <div className="flex items-center justify-between mb-8 mt-2 bg-white/95 p-3.5 rounded-2xl shadow-lg border border-white/20 backdrop-blur-md">
