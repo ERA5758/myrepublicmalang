@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -259,12 +258,6 @@ export default function PricelistPage() {
                         </div>
                     </CardContent>
                 </Card>
-                <div className="mt-12 text-center">
-                    <p className="text-slate-400 text-xs italic">
-                        © 2026 MyRepublic Malang. Sales resmi untuk wilayah area ter-cover. <br />
-                        Website dikelola oleh Sales Executive resmi MyRepublic.
-                    </p>
-                </div>
             </section>
         </div>
     );
