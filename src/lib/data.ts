@@ -11,6 +11,7 @@ type NavLink = {
 
 export const navLinks: NavLink[] = [
   { href: "/", label: "Beranda" },
+  { href: "/pricelist", label: "Daftar Harga" },
   { href: "/parallel", label: "Parallel Hemat" },
   { href: "/reviews", label: "Ulasan" },
   { href: "/blog", label: "Blog"},
@@ -239,12 +240,4 @@ export const faqs: Faq[] = [
     answer: "Gunakan halaman 'Rekomendasi' berbasis AI kami! Dengan memberikan alamat Anda dan menjelaskan penggunaan internet Anda, AI kami akan menyarankan paket terbaik yang disesuaikan khusus untuk Anda.",
   }
 ];
-
-    
-
-    
-
-
-
-
 
