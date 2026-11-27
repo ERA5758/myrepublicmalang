@@ -11,7 +11,9 @@ import { collection, getDocs, query, where, limit, Timestamp, orderBy } from 'fi
 import type { Article, Offer } from '@/lib/definitions';
 import { ShareButton } from '@/components/share-button';
 
-const siteUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000';
+// Domain kanonis situs. JANGAN pakai process.env.VERCEL_URL — nilainya adalah
+// host deployment vercel.app, bukan domain sendiri.
+const siteUrl = 'https://myrepublicpasangbaru.my.id';
 
 async function getArticle(slug: string): Promise<Article | null> {
     const { firestore } = initializeFirebase();
