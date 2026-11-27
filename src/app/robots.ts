@@ -1,8 +1,10 @@
 import type { MetadataRoute } from 'next';
 
-export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000';
+// Domain kanonis situs. JANGAN pakai process.env.VERCEL_URL — nilainya adalah
+// host deployment vercel.app, bukan domain sendiri.
+const siteUrl = 'https://myrepublicpasangbaru.my.id';
 
+export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: '*',

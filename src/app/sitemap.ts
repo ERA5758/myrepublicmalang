@@ -1,12 +1,17 @@
-
 import { collection, getDocs, orderBy, query, Timestamp } from 'firebase/firestore';
 import type { MetadataRoute } from 'next';
 import { initializeFirebase } from '@/firebase';
 import type { Article } from '@/lib/definitions';
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000';
+// Sitemap dibuat dinamis: dirender ulang setiap kali diminta, supaya artikel
+// baru dari Firestore langsung muncul tanpa perlu deploy ulang.
+export const dynamic = 'force-dynamic';
 
+// Domain kanonis situs. JANGAN pakai process.env.VERCEL_URL — nilainya adalah
+// host deployment vercel.app, bukan domain sendiri.
+const siteUrl = 'https://myrepublicpasangbaru.my.id';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static routes
   const staticRoutes = [
     '/',
@@ -30,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic routes for articles from Firestore
   const { firestore } = initializeFirebase();
   let articleRoutes: MetadataRoute.Sitemap = [];
-  
+
   if (firestore) {
       try {
         const articlesCollection = collection(firestore, 'articles');
