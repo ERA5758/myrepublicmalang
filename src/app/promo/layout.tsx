@@ -9,7 +9,9 @@ import { FloatingWhatsApp } from '@/components/floating-whatsapp';
 import { Footer } from '@/components/layout/footer';
 import Script from 'next/script';
 
-const siteUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000';
+// Domain kanonis situs. JANGAN pakai process.env.VERCEL_URL — nilainya adalah
+// host deployment vercel.app, bukan domain sendiri.
+const siteUrl = 'https://myrepublicpasangbaru.my.id';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
