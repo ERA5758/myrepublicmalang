@@ -8,6 +8,9 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    // Tanpa Vercel Image Optimization: kuota Cache Writes tim Hobby
+    // sudah 100%; gambar disajikan langsung dari sumbernya.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
